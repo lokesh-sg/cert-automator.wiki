@@ -1,6 +1,6 @@
 # Architecture & Security
 
-CertAutomator **`v1.2.2 (Build 20261220.02)`** uses a modular **Source–Storage–Sink** architecture protected by **Dual-Envelope Cryptography** and defense-in-depth runtime hardening.
+CertAutomator **`v1.2.2 (Build 20261220.03)`** uses a modular **Source–Storage–Sink** architecture protected by **Dual-Envelope Cryptography** and defense-in-depth runtime hardening.
 
 ---
 
@@ -75,14 +75,14 @@ Implemented in `dev/app/crypto_utils.py`, `dev/app/server.py`, and `dev/app/cert
 
 ---
 
-## 4. Security Hardening Matrix (`v1.2.2 Build 20261220.02`)
+## 4. Security Hardening Matrix (`v1.2.2 Build 20261220.03`)
 
 | Layer | Protection Implemented |
 | :--- | :--- |
 | **Authentication & Sessions** | Ephemeral `secrets.token_hex(32)` secret if `FLASK_SECRET` unset (refuses boot if `NODE_ENV=production`); `POST /setup` locked (`403`) once configured; sliding-window rate limiter (**10 attempts / 15 min**, returns `429` + `Retry-After`) on `/login`, `/api/recover`, `/api/reset`, `/api/change-password`, `/api/recovery-key`; `hmac.compare_digest` constant-time checks; generic `"Invalid credentials"` messages; `session.clear()` on auth transitions; 8-char password minimum; `HttpOnly` + `SameSite=Lax` + optional `Secure` cookies; 2-hour session lifetime. |
 | **CSRF & Same-Origin** | Global `Flask-WTF` `CSRFProtect` across state-changing endpoints; `flask-cors` removed to enforce Same-Origin policy. |
 | **HTTP Security Headers** | Sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, strict `Content-Security-Policy`, and `Cache-Control: no-store` on `/api/*`. |
-| **API Secret Redaction** | `GET /api/status` and `GET /api/sources` redact `password`, `api_key`, `api_secret`, `token_secret`, `client_secret`, `pfx_password`, `enable_password`, `dns_token`, and `access_token` as `"********"`; updates sending `"********"` preserve stored secrets. |
+| **API Secret Redaction** | `GET /api/status` and `GET /api/sources` redact `password`, `ssh_password`, `api_key`, `api_secret`, `token_secret`, `client_secret`, `pfx_password`, `enable_password`, `dns_token`, and `access_token` as `"********"`; updates sending `"********"` preserve stored secrets. |
 | **Filesystem & Temp Hygiene** | `0600` permissions enforced on `auth.json`, `config.yaml`, config backups, temp decrypted keys, and ClearPass/Aruba PFX bundles; zero-byte overwrite + `fsync` before unlinking temp keys; recovery keys are never logged. |
 | **Path Traversal Defense** | `_resolve_safe_pack_dir()` enforces `[A-Za-z0-9_-]+` + `realpath` + `commonpath` inside `CERT_DIR`; `/api/download/` enforces `realpath` + `commonpath` inside `/tmp`, one-time-use tokens (`secrets.token_urlsafe(32)`), and expiry cleanup. |
 | **Command & Header Injection Defense** | `shlex.quote`, strict regex validation (domains, container names, UUIDs, NPM cert dirs), randomized `/tmp` staging paths, OpenSSL `-passout env:PFX_PASS` (no secrets in process `argv`), webhook URL scheme (`http`/`https`) validation, and CRLF rejection in webhook headers. |

@@ -82,7 +82,7 @@ docker pull lokeshsg/cert-automator:latest
 docker pull lokeshsg/cert-automator:v1.2.2
 
 # Immutable build tag
-docker pull lokeshsg/cert-automator:v1.2.2.20261220.02
+docker pull lokeshsg/cert-automator:v1.2.2.20261220.03
 ```
 
 Run directly:

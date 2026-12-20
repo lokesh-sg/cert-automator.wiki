@@ -4,7 +4,11 @@ Public release history for **CertAutomator**.
 
 ---
 
-## `[v1.2.2]` — 2026-12-20 *(Latest — Build `20261220.02`)*
+## `[v1.2.2]` — 2026-12-20 *(Latest — Build `20261220.03`)*
+
+### Added — OPNsense Zero-Touch In-Place Renewal (`Build 20261220.03`)
+- **In-Place Renewal & `config.xml` Auto-Discovery** (`dev/app/opnsense_handler.py`): updates existing OPNsense certificates in-place via `POST /api/trust/cert/set/<uuid>` (preserving `refid`), inspects `/conf/config.xml` (SSH or backup API) across 13 subsystems (`webgui`, `haproxy`, `openvpn`, `ipsec`/`swanctl`, `captiveportal`, `nginx`, `caddy`, `unbound`, `syslog`, `monit`, `freeradius`, `proxy`/`postfix`, `bind`), falls back to native OPNsense PHP `config.inc` (`write_config()`) over SSH using randomized `0600` `/tmp` staging (`finally` cleanup) for fallback/consolidation/first-time WebGUI binding, and reloads non-WebGUI services first before restarting `webgui` last via `configctl webgui restart`.
+- **Secret Masking & UI**: added `ssh_password` to `SECRET_FIELDS`, added **OPNsense In-Place Renewal & Auto-Reload** panel in `index.html`, escaped dynamic renewal modal text, and cleaned outdated details across repository docs.
 
 ### Added — HPE Aruba Networking Integrations
 - **Aruba Mobility Master / Conductor (`aruba_mm`) & Controller / Gateway (`aruba_md`)** (`dev/app/aruba_aos8_handler.py`):

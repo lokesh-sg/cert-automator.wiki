@@ -1,7 +1,7 @@
 # CertAutomator Wiki
 
 > **The Centralized Vault for Automated SSL/TLS Certificate Management**  
-> Current release: **`v1.2.2` (`Build 20261220.02`)** · Multi-arch Docker (`linux/amd64`, `linux/arm64`) · Zero-CVE Dependencies
+> Current release: **`v1.2.2` (`Build 20261220.03`)** · Multi-arch Docker (`linux/amd64`, `linux/arm64`) · Zero-CVE Dependencies
 
 ![CertAutomator Main Dashboard](https://raw.githubusercontent.com/lokesh-sg/cert-automator/main/assets/images/CertAutomator%20Dashboard.png)
 
@@ -46,7 +46,7 @@
 | **Virtualization** | Proxmox VE | `proxmox` | HTTPS REST (`:8006`) | [Infrastructure & Storage](Integrations-Infrastructure-and-Storage#1-proxmox-ve-proxmox) |
 | **Storage** | TrueNAS SCALE & CORE | `truenas` | WebSocket JSON-RPC / REST v2.0 | [Infrastructure & Storage](Integrations-Infrastructure-and-Storage#2-truenas-scale--core-truenas) |
 | **Storage** | OpenMediaVault | `omv` | SSH + embedded helper (`omv-confdbadm`) | [Infrastructure & Storage](Integrations-Infrastructure-and-Storage#4-openmediavault-omv) |
-| **Firewall** | OPNsense | `opnsense` | HTTPS REST API (`/api/trust/cert/*`) | [Infrastructure & Storage](Integrations-Infrastructure-and-Storage#3-opnsense-opnsense) |
+| **Firewall** | OPNsense | `opnsense` | HTTPS REST + Optional SSH (in-place + auto-reload) | [Infrastructure & Storage](Integrations-Infrastructure-and-Storage#3-opnsense-opnsense) |
 | **Network (Aruba)** | Aruba ClearPass | `clearpass` | OAuth2 REST + one-time PFX callback | [Aruba Networking](Integrations-Aruba-Networking#1-aruba-clearpass-policy-manager-clearpass) |
 | **Network (Aruba)** | Aruba Mobility Master / Conductor | `aruba_mm` | AOS 8 REST (`:4343`) + SCP/SFTP | [Aruba Networking](Integrations-Aruba-Networking#2-aruba-mobility-master--conductor-aruba_mm--controller--gateway-aruba_md) |
 | **Network (Aruba)** | Aruba Controller / Gateway | `aruba_md` | AOS 8 REST (`:4343`) + SCP/SFTP | [Aruba Networking](Integrations-Aruba-Networking#2-aruba-mobility-master--conductor-aruba_mm--controller--gateway-aruba_md) |
@@ -111,4 +111,4 @@ Open `http://localhost:5050` to complete initial vault setup and save your **32-
 | [Architecture & Security](Architecture-and-Security) | Source-Storage-Sink design, Dual-Envelope crypto, Mermaid diagram, and security hardening |
 | [REST API Reference](REST-API-Reference) | Complete endpoint catalog covering auth, certs, packs, services, sources, types, and downloads |
 | [Maintenance, Backup & Recovery](Maintenance-Backup-and-Recovery) | Rolling backups, zero-loss password recovery, factory reset, updates, and migration |
-| [Changelog](Changelog) | Release history from `v1.0.0` through `v1.2.2 (Build 20261220.02)` |
+| [Changelog](Changelog) | Release history from `v1.0.0` through `v1.2.2 (Build 20261220.03)` |

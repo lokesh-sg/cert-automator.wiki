@@ -68,20 +68,27 @@ Click **Fetch & Fill** with a TrueNAS admin username/password. CertAutomator gen
 ## 3. OPNsense (`opnsense`)
 
 - **Handler:** `dev/app/opnsense_handler.py`
-- **Method:** HTTPS REST API (`https://<host>/api/trust/cert/*`)
+- **Primary Method:** In-place HTTPS REST API (`POST /api/trust/cert/set/<uuid>`) + `config.xml` auto-discovery
+- **Optional SSH Enhancements:** Native PHP `config.inc` (`write_config()`) fallback, stale duplicate `refid` consolidation, initial WebGUI binding, and `configctl webgui restart`
 - **One-Click Provisioning:** Yes (`POST /api/provision` with `type: "opnsense"`)
 - **Expired Certificate Cleanup:** Yes (**Delete Expired Certs** button / `POST /api/cleanup/<name>`)
 
-### How It Works
-1. Extracts the **leaf certificate** and **private key** PEM blocks and imports them via `POST /api/trust/cert/add` with `action: "import"`, description `AutoRenew-<suffix>`.
-2. Scans existing certificates via `POST /api/trust/cert/search` and counts expired certificates whose description contains `AutoRenew-`.
-3. Returns `manual_activation: true` with the imported `uuid` and `expired_count`.
+### How Zero-Touch In-Place Renewal Works (`v1.2.2 Build 20261220.03+`)
+1. **Inspects `config.xml` & Trust Store:** Reads `/conf/config.xml` over SSH (or falls back to `GET /api/core/backup/download/this`), parses `<cert>` entries (CN, SANs, `refid`, `uuid`, `descr`), and walks the entire XML tree (skipping `<cert>`/`<ca>` definitions) to map every reference (including comma-separated lists such as HAProxy `ssl_certificates`) to OPNsense subsystems.
+2. **Supported Subsystems (13):** `webgui`, `haproxy`, `openvpn`, `ipsec` (`swanctl`), `captiveportal`, `nginx`, `caddy`, `unbound`, `syslog`, `monit`, `freeradius`, `proxy` (`postfix`), and `bind`.
+3. **Auto-Selects Target Certificate:** Priority order is explicit `cert_uuid` → explicit `cert_descr` → active (`in_use`) cert matching the incoming CN/SAN (preferring WebGUI, then highest reference count) → existing `AutoRenew-*` / `CertAutomator-*` cert matching CN/SAN → first-time import (`POST /api/trust/cert/add`).
+4. **Updates In-Place (Preserving `refid`):**
+   - Calls `POST /api/trust/cert/set/<uuid>` and verifies `refid` was preserved so every bound service keeps working without manual reassignment.
+   - If REST `/set/<uuid>` fails or alters `refid` (or when consolidating stale duplicate `refid`s for the same domain, or binding `<ssl-certref>` on first-time import), safely stages randomized `/tmp/opn_<nonce>_{cert.pem,key.pem,apply.php}` files (`chmod 600`, `shlex.quote`d `argv`, strict ID regex validation, removed in `finally`) and updates `config.xml` via OPNsense's native `config.inc` + `write_config()`.
+5. **Automatically Reloads Affected Services (`webgui` Last):**
+   - Reloads all non-WebGUI affected services **first** via plugin REST `POST /api/<svc>/service/reconfigure` (falling back to SSH `configctl <svc> restart` / `configctl strongswan restart`).
+   - Restarts **`webgui` last** via SSH `configctl webgui restart` (handling expected lighttpd connection drops gracefully).
 
-> [!WARNING]
-> **Manual WebGUI Activation Required:** The OPNsense trust API imports the new certificate but does **not** automatically bind it to the WebGUI. After renewal, select the new `AutoRenew-*` certificate under **System → Settings → Administration → SSL Certificate**.
+> [!NOTE]
+> **API-Only Mode (No SSH):** If SSH credentials are omitted, CertAutomator still updates certificates in-place and reloads plugin services via REST APIs, and returns `manual_activation: true` with a reminder to restart/assign WebGUI manually (or add SSH credentials).
 
 ### Expired Certificate Cleanup
-Running **Delete Expired Certs** calls `POST /api/trust/cert/del/<uuid>` **only** for expired certificates matching `"AutoRenew-"` in their description (leaving unrelated or active certificates untouched).
+Running **Delete Expired Certs** calls `POST /api/trust/cert/del/<uuid>` **only** for expired certificates matching `"AutoRenew-"` or `"CertAutomator-"` in their description (leaving unrelated or active certificates untouched).
 
 ### Configuration Fields
 
@@ -91,6 +98,14 @@ Running **Delete Expired Certs** calls `POST /api/trust/cert/del/<uuid>` **only*
 | `host` | Yes | — | OPNsense hostname or IP |
 | `api_key` | Yes | — | OPNsense API key |
 | `api_secret` | Yes | — | OPNsense API secret (encrypted at rest; masked in API) |
+| `update_mode` | No | `in_place` | `in_place` (preserve `refid`, recommended) or `add_new` (import new & rebind) |
+| `cert_descr` | No | Auto-detect | Optional target certificate description (auto-detects by CN/SAN if blank) |
+| `ssh_user` | No | — | Optional SSH username (e.g., `root`) for auto-reload, PHP fallback & ref consolidation |
+| `ssh_password` | No | — | Optional SSH password (encrypted at rest; masked as `"********"` in API) |
+| `ssh_key_path` | No | — | Optional SSH private key path inside container |
+| `ssh_port` | No | `22` | SSH port |
+| `auto_reload_services` | No | `true` | Automatically reload affected plugins & WebGUI |
+| `auto_consolidate_refs` | No | `true` | Consolidate stale duplicate refs for the same CN / managed prefix |
 
 ### One-Click API Key Provisioning
 Use **Fetch & Fill** with OPNsense admin credentials: CertAutomator logs into the WebGUI session, finds the user UUID (via `/api/core/user/searchUser` or legacy `/system_usermanager.php`), and downloads a fresh keypair via `/api/core/user/createApiKey` (fallback: `act=newapikey`).

@@ -1,5 +1,5 @@
 ### CertAutomator Wiki
-**Version `v1.2.2` (`Build 20261220.02`)**
+**Version `v1.2.2` (`Build 20261220.03`)**
 
 #### Getting Started
 - [Home](Home)

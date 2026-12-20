@@ -10,7 +10,7 @@ CertAutomator includes **15 built-in certificate deployment handlers** plus full
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | `proxmox` | Proxmox VE | HTTPS REST API | `8006` | TLS `:8006` | Token Provision | — | Yes |
 | `truenas` | TrueNAS SCALE / CORE | WebSocket JSON-RPC *(REST v2.0 fallback)* | `443` | TLS `:443` | API Key Provision | Auto deletes previous cert | Yes |
-| `opnsense` | OPNsense | HTTPS REST API | `443` | TLS `:443` | API Key Provision | Yes (`AutoRenew-*`) | Yes |
+| `opnsense` | OPNsense | HTTPS REST + Optional SSH (in-place + auto-reload) | `443` / `22` | TLS `:443` | API Key Provision | Yes (`AutoRenew-*` / `CertAutomator-*`) | Yes |
 | `omv` | OpenMediaVault | SSH + embedded helper (`omv-confdbadm`) | `22` | SSH / TLS | Zero-config helper | — | — |
 | `clearpass` | Aruba ClearPass | OAuth2 REST + callback PFX pull | `443` + `:5050` | TLS `:443` | — | — | Yes |
 | `aruba_mm` | Aruba Mobility Master / Conductor | AOS 8 REST + SCP/SFTP *(SSH fallback)* | `4343` + `22` | TLS `:4343` | — | Yes (prefix match) | Yes |
